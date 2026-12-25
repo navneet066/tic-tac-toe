@@ -21,7 +21,11 @@
   - **💣 Bomb** — Blast an unshielded opponent mark off the board (uses turn).
   - **🔄 Swap** — Trade one of your marks with an unshielded opponent mark (uses turn).
   - **🛡️ Shield** — Lock one of your marks against Bombs & Swaps (free bonus action!).
-- **Expressive Opponents**:
+- **🌐 Real-Time Online Multiplayer Rooms:**
+  - Create a private room with a short 6-character **Room ID** (e.g. `K7M9P2`) and 1-tap **Shareable Link** (`?room=K7M9P2`).
+  - Friends tap the link on their mobile browser (WhatsApp, iMessage, SMS) to join instantly and play live — supporting **all 4 modes**, **Power-Ups**, **alternating-starter Rematches**, and **floating emoji reactions** (`🔥`, `😂`, `😱`, `👏`).
+  - Zero backend required: powered by a dependency-free dual-broker **MQTT-over-WSS** transport (`EMQX` + `HiveMQ` failover) that works reliably across mobile 4G/5G and Wi-Fi networks.
+- **Expressive Opponents:**
   - **🐣 Sunny (Chill AI)** — Playful, friendly, great for casual rounds.
   - **🦊 Tricky (Clever AI)** — Spots forks, drops cheeky one-liners, and uses Power-Ups.
   - **🤖 Turbo (Unbeatable AI)** — Minimax / Alpha-Beta engine across Classic, Infinity FIFO, and 4×4.

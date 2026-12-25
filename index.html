@@ -37,6 +37,9 @@
   <!-- Full-screen high-FPS confetti & spark particle canvas -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
+  <!-- Floating live multiplayer emoji reactions -->
+  <div id="emote-layer" class="emote-layer" aria-hidden="true"></div>
+
   <!-- Trophy unlock toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -93,7 +96,7 @@
         <span id="score-x" class="score-value">0</span>
       </div>
 
-      <button id="btn-opponent" class="vs-pill" type="button" aria-label="Change opponent or difficulty" title="Tap to switch AI difficulty or 2 Players">
+      <button id="btn-opponent" class="vs-pill" type="button" aria-label="Change opponent or play online" title="Tap to switch AI, 2 Players, or Online Room">
         <span id="opponent-emoji" class="vs-emoji" aria-hidden="true">🦊</span>
         <span id="opponent-label" class="vs-text">Tricky</span>
         <span class="vs-caret" aria-hidden="true">▾</span>
@@ -104,6 +107,21 @@
           <span id="label-o" class="score-name">Tricky</span>
         </div>
         <span id="score-o" class="score-value">0</span>
+      </div>
+    </section>
+
+    <!-- Active Online Room Strip (shown only during Online Multiplayer) -->
+    <section id="online-room-bar" class="online-room-bar is-hidden" aria-label="Online Room Status">
+      <button id="btn-room-pill" class="room-info-btn" type="button" title="Room details, invite link & leave">
+        <span id="room-dot" class="room-dot is-waiting" aria-hidden="true"></span>
+        <span class="room-code-label">Room <strong id="bar-room-code">------</strong></span>
+        <span class="room-share-tag">📤 Invite</span>
+      </button>
+      <div class="emote-dock" aria-label="Send quick emoji reaction">
+        <button class="emote-btn" data-emote="🔥" type="button" aria-label="Send fire reaction">🔥</button>
+        <button class="emote-btn" data-emote="😂" type="button" aria-label="Send laugh reaction">😂</button>
+        <button class="emote-btn" data-emote="😱" type="button" aria-label="Send shocked reaction">😱</button>
+        <button class="emote-btn" data-emote="👏" type="button" aria-label="Send clap reaction">👏</button>
       </div>
     </section>
 
@@ -180,13 +198,16 @@
           <span aria-hidden="true">↩️</span>
           <span>Undo</span>
         </button>
+        <button id="btn-online" class="util-btn util-online" type="button" title="Create or join an Online Multiplayer Room">
+          <span aria-hidden="true">🌐</span>
+          <span>Play Online</span>
+        </button>
         <button id="btn-restart" class="util-btn" type="button">
           <span aria-hidden="true">🔁</span>
-          <span>New Round</span>
+          <span>New</span>
         </button>
-        <button id="btn-rules" class="util-btn" type="button">
+        <button id="btn-rules" class="util-btn util-icon-only" type="button" aria-label="How to Play" title="How to Play">
           <span aria-hidden="true">💡</span>
-          <span>How to Play</span>
         </button>
       </div>
     </section>
@@ -200,18 +221,25 @@
         <button class="modal-close" data-close-modal="modal-opponent" type="button" aria-label="Close">✕</button>
       </div>
       <div class="opponent-grid">
+        <button class="opponent-card opponent-card-online" id="btn-opp-online" type="button">
+          <span class="opp-avatar">🌐</span>
+          <div class="opp-info">
+            <strong>Online Room · Play with Friend</strong>
+            <span>Create a room &amp; share a link to play live on phones!</span>
+          </div>
+        </button>
         <button class="opponent-card" data-opp="ai" data-persona="chill" type="button">
           <span class="opp-avatar">🐣</span>
           <div class="opp-info">
             <strong>Sunny · Chill AI</strong>
-            <span>Friendly, playful & great for warmups</span>
+            <span>Friendly, playful &amp; great for warmups</span>
           </div>
         </button>
         <button class="opponent-card" data-opp="ai" data-persona="tricky" type="button">
           <span class="opp-avatar">🦊</span>
           <div class="opp-info">
             <strong>Tricky · Clever AI</strong>
-            <span>Spots forks & uses cheeky Power-Ups</span>
+            <span>Spots forks &amp; uses cheeky Power-Ups</span>
           </div>
         </button>
         <button class="opponent-card" data-opp="ai" data-persona="turbo" type="button">
@@ -227,6 +255,66 @@
             <strong>2-Player Pass &amp; Play</strong>
             <span>Challenge a friend on the same screen</span>
           </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Multiplayer Room Modal -->
+  <div id="modal-online" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-online-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-online-title">🌐 Play Online with a Friend</h2>
+        <button class="modal-close" data-close-modal="modal-online" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Setup View (before creating/joining a room) -->
+      <div id="online-setup-view" class="online-view">
+        <div class="online-field">
+          <label for="online-name-input" class="sheet-label">Your Nickname (optional)</label>
+          <input id="online-name-input" class="online-input" type="text" maxlength="16" placeholder="e.g. Alex" autocomplete="nickname" />
+        </div>
+
+        <button id="btn-create-room" class="btn-primary btn-full btn-lg" type="button">
+          ✨ Create Room &amp; Get Share Link
+        </button>
+
+        <div class="online-divider"><span>or join with Room ID</span></div>
+
+        <form id="join-room-form" class="join-row">
+          <input id="online-join-input" class="online-input online-code-input" type="text" maxlength="120" placeholder="Room ID (e.g. K7M9P2) or link" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+          <button id="btn-join-room" class="btn-ocean" type="submit">Join 🚀</button>
+        </form>
+      </div>
+
+      <!-- Active Room Lobby View -->
+      <div id="online-active-view" class="online-view is-hidden">
+        <div id="active-room-status" class="room-status-pill is-waiting">
+          <span class="room-dot is-waiting" aria-hidden="true"></span>
+          <span id="active-room-status-text">Waiting for friend to join…</span>
+        </div>
+
+        <button id="btn-copy-code" class="room-code-card" type="button" title="Tap to copy Room ID">
+          <span class="room-code-caption">ROOM ID · TAP TO COPY</span>
+          <span id="active-room-code" class="room-code-big">------</span>
+        </button>
+
+        <div class="share-link-box">
+          <span class="share-link-label">Shareable Link</span>
+          <code id="active-room-url" class="share-link-url">https://...</code>
+        </div>
+
+        <div class="online-share-actions">
+          <button id="btn-share-room" class="btn-primary btn-lg" type="button">📤 Share Link</button>
+          <button id="btn-copy-room-link" class="btn-ocean btn-lg" type="button">📋 Copy Link</button>
+        </div>
+
+        <p class="online-tip">
+          💡 Send the link over WhatsApp, iMessage, or SMS — when your friend taps it on their phone, they join instantly!
+        </p>
+
+        <button id="btn-leave-room" class="btn-danger-ghost btn-full" type="button">
+          🚪 Leave Room
         </button>
       </div>
     </div>

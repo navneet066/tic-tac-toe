@@ -13,6 +13,7 @@ const DEFAULT_DATA = {
   powerUpsEnabled: true,
   opponent: 'ai', // 'ai' | 'pvp'
   aiPersona: 'tricky', // 'chill' | 'tricky' | 'turbo'
+  playerName: '',
   stats: {
     winsX: 0,
     winsO: 0,

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tictacpop-cache-v2';
+const CACHE_NAME = 'tictacpop-cache-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const CORE_ASSETS = [
   './js/skins.js',
   './js/storage.js',
   './js/confetti.js',
+  './js/mqtt-lite.js',
+  './js/multiplayer.js',
   './assets/icon.svg',
   './manifest.webmanifest',
 ];

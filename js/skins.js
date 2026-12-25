@@ -125,6 +125,12 @@ export const TROPHIES = [
     name: 'Couch Rivals',
     desc: 'Finish a 2-Player Pass & Play match',
   },
+  {
+    id: 'online_match',
+    icon: '🌐',
+    name: 'Global Rival',
+    desc: 'Finish an Online Room match with a friend',
+  },
 ];
 
 export function getSkinById(id) {

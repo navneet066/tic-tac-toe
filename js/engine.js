@@ -483,6 +483,49 @@ export class TicTacPopEngine {
     return restored;
   }
 
+  exportSnapshot() {
+    return {
+      mode: this.mode,
+      powerUpsEnabled: this.powerUpsEnabled,
+      startingPlayer: this.startingPlayer,
+      ...this._snapshot(),
+    };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !MODES[snap.mode]) return false;
+    this.mode = snap.mode;
+    this.powerUpsEnabled = Boolean(snap.powerUpsEnabled);
+    this.startingPlayer = snap.startingPlayer === 'O' ? 'O' : 'X';
+    const { size, winLength } = this.config;
+    this.size = size;
+    this.winLength = winLength;
+    this._restore({
+      board: Array.isArray(snap.board) ? snap.board : Array(size * size).fill(null),
+      queues: {
+        X: Array.isArray(snap.queues?.X) ? snap.queues.X : [],
+        O: Array.isArray(snap.queues?.O) ? snap.queues.O : [],
+      },
+      shields: snap.shields && typeof snap.shields === 'object' ? snap.shields : {},
+      powerUps: {
+        X: { bomb: 1, swap: 1, shield: 1, ...(snap.powerUps?.X || {}) },
+        O: { bomb: 1, swap: 1, shield: 1, ...(snap.powerUps?.O || {}) },
+      },
+      currentPlayer: snap.currentPlayer === 'O' ? 'O' : 'X',
+      winner: snap.winner || null,
+      winLine: Array.isArray(snap.winLine) ? snap.winLine : null,
+      winReason: snap.winReason || null,
+      moveCount: Number(snap.moveCount) || 0,
+      usedPowerUpInMatch: {
+        X: Boolean(snap.usedPowerUpInMatch?.X),
+        O: Boolean(snap.usedPowerUpInMatch?.O),
+      },
+      lastAction: snap.lastAction || null,
+    });
+    this.history = [];
+    return true;
+  }
+
   getState() {
     return {
       mode: this.mode,
