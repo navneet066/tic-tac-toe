@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="citrus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Tic-Tac-Pop! — Colorful Arcade Tic-Tac-Toe</title>
+  <meta name="description" content="Play Tic-Tac-Pop! A colorful, juicy, mobile-first Tic-Tac-Toe arcade game featuring Infinity mode, Mega 4x4, Speed Blitz, Power-Ups, and playful AI opponents." />
+  <meta name="theme-color" content="#FFF7EB" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tic-Tac-Pop!" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="Tic-Tac-Pop! — Colorful Arcade Tic-Tac-Toe" />
+  <meta property="og:description" content="Tap any square to play! Infinity 3-piece twist, Mega 4×4, Speed Blitz, Bomb/Swap/Shield Power-Ups & playful AI." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Playful Rounded Display + Crisp UI Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Soft decorative warm bokeh shapes -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <!-- Full-screen high-FPS confetti & spark particle canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Trophy unlock toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1 class="brand-title" aria-label="Tic-Tac-Pop!">
+          <span class="word-x">Tic</span><span class="word-dot">·</span><span class="word-o">Tac</span><span class="word-dot">·</span><span class="word-pop">Pop!</span>
+        </h1>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-customize" class="icon-pill" type="button" aria-label="Customize theme and piece skins" title="Themes & Skins">
+          <span aria-hidden="true">🎨</span>
+        </button>
+        <button id="btn-trophies" class="icon-pill" type="button" aria-label="View trophies" title="Trophies">
+          <span aria-hidden="true">🏆</span>
+          <span id="trophy-count" class="pill-badge">0</span>
+        </button>
+        <button id="btn-sound" class="icon-pill" type="button" aria-label="Toggle sound effects" title="Sound On/Off">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Game Mode Selector Strip -->
+    <nav class="mode-strip" aria-label="Game Modes">
+      <button class="mode-pill is-active" data-mode="classic" type="button" id="mode-classic">
+        <span class="mode-ico" aria-hidden="true">🎯</span>
+        <span>Classic</span>
+      </button>
+      <button class="mode-pill" data-mode="infinity" type="button" id="mode-infinity">
+        <span class="mode-ico" aria-hidden="true">♾️</span>
+        <span>Infinity</span>
+      </button>
+      <button class="mode-pill" data-mode="mega" type="button" id="mode-mega">
+        <span class="mode-ico" aria-hidden="true">🟦</span>
+        <span>4×4</span>
+      </button>
+      <button class="mode-pill" data-mode="blitz" type="button" id="mode-blitz">
+        <span class="mode-ico" aria-hidden="true">⚡</span>
+        <span>Blitz</span>
+      </button>
+    </nav>
+
+    <!-- Scoreboard & Opponent Selector -->
+    <section class="scoreboard" aria-label="Scoreboard and Opponent">
+      <div id="score-card-x" class="score-pill score-x is-turn">
+        <div class="score-identity">
+          <span id="label-x" class="score-name">You</span>
+          <span id="streak-pill" class="streak-pill is-hidden" aria-label="Current win streak">🔥 0</span>
+        </div>
+        <span id="score-x" class="score-value">0</span>
+      </div>
+
+      <button id="btn-opponent" class="vs-pill" type="button" aria-label="Change opponent or difficulty" title="Tap to switch AI difficulty or 2 Players">
+        <span id="opponent-emoji" class="vs-emoji" aria-hidden="true">🦊</span>
+        <span id="opponent-label" class="vs-text">Tricky</span>
+        <span class="vs-caret" aria-hidden="true">▾</span>
+      </button>
+
+      <div id="score-card-o" class="score-pill score-o">
+        <div class="score-identity">
+          <span id="label-o" class="score-name">Tricky</span>
+        </div>
+        <span id="score-o" class="score-value">0</span>
+      </div>
+    </section>
+
+    <!-- Live Mascot Speech / Turn Prompt -->
+    <section class="status-bar" aria-live="polite">
+      <div id="status-bubble" class="status-bubble">
+        <span id="status-avatar" class="status-avatar" aria-hidden="true">🦊</span>
+        <p id="status-text" class="status-text">Bet you can’t outfox me! Tap any square!</p>
+      </div>
+    </section>
+
+    <!-- Main Interactive Game Board -->
+    <section class="board-stage" aria-label="Tic-Tac-Toe Board">
+      <div id="board-frame" class="board-frame">
+        <!-- Speed Blitz Timer Bar -->
+        <div id="blitz-timer-wrap" class="blitz-timer-wrap is-hidden" aria-hidden="true">
+          <div id="blitz-timer-bar" class="blitz-timer-bar"></div>
+        </div>
+
+        <!-- Dynamic Grid (3x3 or 4x4) -->
+        <div id="board-grid" class="board-grid grid-3" role="grid" aria-label="Game grid"></div>
+
+        <!-- Animated Winning Line SVG Overlay -->
+        <svg id="win-line-svg" class="win-line-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+          <line id="win-line-stroke" class="win-line-stroke" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+      </div>
+
+      <!-- Compact Floating Result Banner (keeps winning board visible!) -->
+      <div id="result-banner" class="result-banner is-hidden" role="dialog" aria-live="assertive">
+        <div class="result-copy">
+          <span id="result-emoji" class="result-emoji" aria-hidden="true">🎉</span>
+          <div>
+            <h2 id="result-title" class="result-title">You Popped It!</h2>
+            <p id="result-subtitle" class="result-subtitle">3-win streak! Keep going!</p>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">Play Again</button>
+          <button id="btn-share" class="btn-secondary" type="button" aria-label="Share your score">Share</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Power-Up Dock & Quick Controls -->
+    <section class="controls-dock" aria-label="Power-Ups and Game Controls">
+      <div class="powerups-row" id="powerups-row">
+        <button id="btn-power-toggle" class="power-toggle is-on" type="button" aria-pressed="true" title="Toggle Power-Ups ON/OFF">
+          <span aria-hidden="true">🪄</span>
+          <span>Powers</span>
+        </button>
+
+        <div id="power-buttons" class="power-buttons">
+          <button id="power-bomb" class="power-btn power-bomb" data-power="bomb" type="button" title="Bomb: Blast an opponent tile">
+            <span class="power-ico" aria-hidden="true">💣</span>
+            <span class="power-name">Bomb</span>
+            <span class="power-count" id="count-bomb">1</span>
+          </button>
+          <button id="power-swap" class="power-btn power-swap" data-power="swap" type="button" title="Swap: Trade your tile with an opponent tile">
+            <span class="power-ico" aria-hidden="true">🔄</span>
+            <span class="power-name">Swap</span>
+            <span class="power-count" id="count-swap">1</span>
+          </button>
+          <button id="power-shield" class="power-btn power-shield" data-power="shield" type="button" title="Shield: Lock your tile (bonus action!)">
+            <span class="power-ico" aria-hidden="true">🛡️</span>
+            <span class="power-name">Shield</span>
+            <span class="power-count" id="count-shield">1</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="utility-row">
+        <button id="btn-undo" class="util-btn" type="button" disabled>
+          <span aria-hidden="true">↩️</span>
+          <span>Undo</span>
+        </button>
+        <button id="btn-restart" class="util-btn" type="button">
+          <span aria-hidden="true">🔁</span>
+          <span>New Round</span>
+        </button>
+        <button id="btn-rules" class="util-btn" type="button">
+          <span aria-hidden="true">💡</span>
+          <span>How to Play</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Opponent Picker Sheet Modal -->
+  <div id="modal-opponent" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-opponent-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-opponent-title">Choose Opponent</h2>
+        <button class="modal-close" data-close-modal="modal-opponent" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="opponent-grid">
+        <button class="opponent-card" data-opp="ai" data-persona="chill" type="button">
+          <span class="opp-avatar">🐣</span>
+          <div class="opp-info">
+            <strong>Sunny · Chill AI</strong>
+            <span>Friendly, playful & great for warmups</span>
+          </div>
+        </button>
+        <button class="opponent-card" data-opp="ai" data-persona="tricky" type="button">
+          <span class="opp-avatar">🦊</span>
+          <div class="opp-info">
+            <strong>Tricky · Clever AI</strong>
+            <span>Spots forks & uses cheeky Power-Ups</span>
+          </div>
+        </button>
+        <button class="opponent-card" data-opp="ai" data-persona="turbo" type="button">
+          <span class="opp-avatar">🤖</span>
+          <div class="opp-info">
+            <strong>Turbo · Unbeatable AI</strong>
+            <span>Full minimax brain — dare to beat it!</span>
+          </div>
+        </button>
+        <button class="opponent-card" data-opp="pvp" data-persona="pvp" type="button">
+          <span class="opp-avatar">👥</span>
+          <div class="opp-info">
+            <strong>2-Player Pass &amp; Play</strong>
+            <span>Challenge a friend on the same screen</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize Themes & Skins Sheet Modal -->
+  <div id="modal-customize" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-customize-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-customize-title">Style Your Arena</h2>
+        <button class="modal-close" data-close-modal="modal-customize" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="sheet-section">
+        <h3 class="sheet-label">Color Palette</h3>
+        <div id="theme-picker" class="theme-grid"></div>
+      </div>
+
+      <div class="sheet-section">
+        <h3 class="sheet-label">Piece Style</h3>
+        <div id="skin-picker" class="skin-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trophies & Stats Sheet Modal -->
+  <div id="modal-trophies" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-trophies-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-trophies-title">Trophies &amp; Stats</h2>
+        <button class="modal-close" data-close-modal="modal-trophies" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="stats-strip" id="stats-strip">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-games">0</span>
+          <span class="stat-lbl">Played</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-wins">0</span>
+          <span class="stat-lbl">Wins</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-best-streak">0</span>
+          <span class="stat-lbl">Best Streak</span>
+        </div>
+      </div>
+
+      <div id="trophy-list" class="trophy-grid"></div>
+    </div>
+  </div>
+
+  <!-- Quick Rules Sheet Modal -->
+  <div id="modal-rules" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-rules-title">How to Play</h2>
+        <button class="modal-close" data-close-modal="modal-rules" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <ul class="rules-list">
+        <li>
+          <span class="rule-ico">🎯</span>
+          <div><strong>Classic 3×3:</strong> Line up 3 of your marks horizontally, vertically, or diagonally.</div>
+        </li>
+        <li>
+          <span class="rule-ico">♾️</span>
+          <div><strong>Infinity Twist:</strong> You can only keep 3 marks on the board! Your 4th mark makes your oldest (wobbling ⏳) mark vanish. <strong>Zero draws ever!</strong></div>
+        </li>
+        <li>
+          <span class="rule-ico">🟦</span>
+          <div><strong>Mega 4×4:</strong> Expanded 16-tile arena where you need 4 in a row to claim victory.</div>
+        </li>
+        <li>
+          <span class="rule-ico">⚡</span>
+          <div><strong>Speed Blitz:</strong> 5 seconds per move! Let the bar hit zero and you lose the round.</div>
+        </li>
+        <li>
+          <span class="rule-ico">✨</span>
+          <div><strong>Power-Ups (1 each per match):</strong> <strong>💣 Bomb</strong> blasts an opponent mark (uses turn), <strong>🔄 Swap</strong> trades your mark with theirs (uses turn), and <strong>🛡️ Shield</strong> locks your mark as a free bonus action!</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
